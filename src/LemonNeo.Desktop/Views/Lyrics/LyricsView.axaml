@@ -195,8 +195,10 @@
                         Source="{Binding Playback.NowArtworkReference}" />
                 </Border>
                 <lyricsControls:LyricsPresenter
+                    AccentBrush="{DynamicResource Brush.Accent}"
                     Animation="{Binding Animation}"
                     Artwork="{Binding Playback.NowArtworkReference}"
+                    CanvasBrush="{DynamicResource Brush.Canvas}"
                     IsMainPage="True"
                     MeshEnabled="{Binding MeshEnabled}"
                     BoldLyrics="{Binding BoldLyrics}"

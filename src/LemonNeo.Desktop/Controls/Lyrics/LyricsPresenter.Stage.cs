@@ -57,6 +57,24 @@ public sealed partial class LyricsPresenter
         set => SetValue(AnimationProperty, value);
     }
 
+    public static readonly StyledProperty<IBrush?> AccentBrushProperty =
+        AvaloniaProperty.Register<LyricsPresenter, IBrush?>(nameof(AccentBrush));
+
+    public IBrush? AccentBrush
+    {
+        get => GetValue(AccentBrushProperty);
+        set => SetValue(AccentBrushProperty, value);
+    }
+
+    public static readonly StyledProperty<IBrush?> CanvasBrushProperty =
+        AvaloniaProperty.Register<LyricsPresenter, IBrush?>(nameof(CanvasBrush));
+
+    public IBrush? CanvasBrush
+    {
+        get => GetValue(CanvasBrushProperty);
+        set => SetValue(CanvasBrushProperty, value);
+    }
+
     internal AudioVisualizer? Spectrum { get; set; }
     internal event EventHandler? AnimationFailed;
 
@@ -67,6 +85,23 @@ public sealed partial class LyricsPresenter
     private bool _stageFailed;
     private double InactiveOpacity => IsMainPage ? .92 : .62;
     internal bool DarkLyrics => (UnreachedBrush as ISolidColorBrush)?.Color.R is not < 128;
+    internal Color InkColor
+    {
+        get
+        {
+            var color = (UnreachedBrush as ISolidColorBrush)?.Color ?? (DarkLyrics ? Colors.White : Colors.Black);
+            return Color.FromRgb(color.R, color.G, color.B);
+        }
+    }
+
+    internal Color AccentColor => (AccentBrush as ISolidColorBrush)?.Color is { } accent && accent.A > 0
+        ? Color.FromRgb(accent.R, accent.G, accent.B)
+        : Color.FromRgb(228, 177, 94);
+
+    internal Color CanvasColor => (CanvasBrush as ISolidColorBrush)?.Color is { } canvas && canvas.A > 0
+        ? Color.FromRgb(canvas.R, canvas.G, canvas.B)
+        : DarkLyrics ? Color.FromRgb(15, 20, 34) : Color.FromRgb(243, 241, 234);
+
     private MeshColorLimits? _limits;
     internal Color ReadingTint { get; private set; }
 
@@ -175,7 +210,7 @@ public sealed partial class LyricsPresenter
         if (property == UnreachedBrushProperty || property == IsMainPageProperty) ObserveThemeBrush();
         if (property != AnimationProperty && property != IsImmersiveProperty &&
             property != IsMainPageProperty && property != ArtworkProperty && property != MeshEnabledProperty &&
-            property != SubTextOpacityProperty) return;
+            property != SubTextOpacityProperty && property != AccentBrushProperty && property != CanvasBrushProperty) return;
 
         if (property == AnimationProperty)
         {

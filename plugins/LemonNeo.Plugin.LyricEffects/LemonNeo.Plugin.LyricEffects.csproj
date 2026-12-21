@@ -8,5 +8,7 @@
     </ItemGroup>
     <ItemGroup>
         <None Include="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+        <EmbeddedResource Include="Assets\fusion-pixel-10px.fpx" LogicalName="FusionPixel.fpx" />
+        <None Include="Assets\fusion-pixel-OFL.txt" CopyToOutputDirectory="PreserveNewest" Link="licenses\fusion-pixel-OFL.txt" />
     </ItemGroup>
 </Project>

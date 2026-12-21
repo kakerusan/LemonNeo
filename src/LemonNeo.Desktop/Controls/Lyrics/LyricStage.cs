@@ -80,7 +80,8 @@ internal sealed class LyricStage : Control
             main.LineProgress, _romanization, _translation, main.RomanizedIntervals, main.LongWordDurationMultiplier,
             Bounds.Size, new Typeface(main.FontFamily, main.FontStyle, main.FontWeight), main.FontSize,
             main.TextAlignment, owner.IsImmersive, owner.ReduceMotion, owner.DarkLyrics, owner.MeshEnabled,
-            owner.ReadingTint, owner.Artwork?.Bitmap);
+            owner.ReadingTint, owner.Artwork?.Bitmap, owner.InkColor, owner.AccentColor, owner.CanvasColor,
+            owner.Artwork?.EncodedData ?? default);
         try
         {
             _renderer ??= effect.CreateRenderer();

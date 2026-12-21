@@ -39,7 +39,7 @@ public sealed class LyricStageTests(AvaloniaFixture fixture)
             Assert.Empty(host.Plugins.LastReport.Failures);
             var effects = host.GetLyricEffects(System.Globalization.CultureInfo.InvariantCulture)
                 .Select(option => option.Effect).ToArray();
-            Assert.Equal(Enumerable.Range(1, 19), effects.Select(effect => effect.Id));
+            Assert.Equal(new[] { 2, 3, 4, 5, 8, 14, 17, 9, 1 }, effects.Select(effect => effect.Id));
             await fixture.Session.Dispatch(() => test(effects), CancellationToken.None);
         }
         finally { HttpClient.DefaultProxy = proxy; }
@@ -107,7 +107,7 @@ public sealed class LyricStageTests(AvaloniaFixture fixture)
         var presenter = new LyricsPresenter
         {
             IsMainPage = true, IsStopped = false, PositionMilliseconds = 1250, FontSize = 26,
-            Animation = effects.Single(e => e.Name == "Radiance"),
+            Animation = effects.Single(e => e.Name == "Luminous"),
             Document = new("", Lines: [new("第一句", 0), new("Current", 1000, 3000), new("下一句", 3000)])
         };
         var window = new Window { Content = presenter, Width = 640, Height = 420 };
@@ -121,7 +121,7 @@ public sealed class LyricStageTests(AvaloniaFixture fixture)
             using (var context = picture.CreateDrawingContext()) stage.Render(context);
             Assert.Equal(1, stage.HitLine(new Point(stage.Bounds.Width * .5, stage.Bounds.Height * .5)));
             Assert.Equal(-1, stage.HitLine(new Point(4, 4)));
-            presenter.Animation = effects.Single(e => e.Name == "Orbit");
+            presenter.Animation = effects.Single(e => e.Name == "Claddagh");
             Assert.Equal(-1, stage.HitLine(new Point(stage.Bounds.Width * .5, stage.Bounds.Height * .5)));
             using (var context = picture.CreateDrawingContext()) stage.Render(context);
             Assert.Equal(1, stage.HitLine(new Point(stage.Bounds.Width * .5, stage.Bounds.Height * .5)));
@@ -169,14 +169,14 @@ public sealed class LyricStageTests(AvaloniaFixture fixture)
             window.MouseWheel(new Point(340, 185), new Vector(0, -1));
             Assert.False(presenter.IsFollowing);
             Assert.False(stage.IsVisible);
-            presenter.Animation = effects.Single(e => e.Name == "Marquee");
+            presenter.Animation = effects.Single(e => e.Name == "Luminous");
             Assert.False(stage.IsVisible);
             presenter.FollowCurrentLine();
             Assert.True(stage.IsVisible);
             presenter.PositionMilliseconds = 15100;
             Assert.Equal(2, presenter.CurrentIndex);
             presenter.ReduceMotion = true;
-            Assert.Equal("Marquee", presenter.Animation?.Name);
+            Assert.Equal("Luminous", presenter.Animation?.Name);
             presenter.Document = new("plain\nlyrics");
             Assert.False(stage.IsVisible);
             presenter.Document = null;
@@ -378,25 +378,29 @@ public sealed class LyricStageTests(AvaloniaFixture fixture)
                     Click(button);
                     Assert.True(menu.IsOpen);
                     var items = menu.Items.OfType<MenuItem>().ToArray();
-                    Assert.Equal(20, items.Length);
-                    Assert.Equal(20, items.Select(item => item.Header).Distinct().Count());
+                    Assert.Equal(10, items.Length);
+                    Assert.Equal(10, items.Select(item => item.Header).Distinct().Count());
                     Assert.Single(items, item => item.IsChecked);
-                    Assert.Equal(Enumerable.Range(0, 20),
+                    Assert.Equal(new[] { 0, 2, 3, 4, 5, 8, 14, 17, 9, 1 },
                         items.Select(i => (i.CommandParameter as LyricEffectOption)?.Effect.Id ?? 0));
-                    Click(items[2]);
+                    var luminous = items.Single(item =>
+                        (item.CommandParameter as LyricEffectOption)?.Effect.Id == 2);
+                    Click(luminous);
                     Assert.False(menu.IsOpen);
                     Assert.Equal(2, shell.Lyrics.Animation?.Id);
                     Click(button);
                     var reopened = menu.Items.OfType<MenuItem>().ToArray();
-                    Assert.True(reopened[2].IsChecked);
-                    var popup = Assert.IsAssignableFrom<TopLevel>(TopLevel.GetTopLevel(reopened[2]));
-                    var point = reopened[2].TranslatePoint(new Point(40, 15), popup)!.Value;
+                    var reopenedLuminous = reopened.Single(item =>
+                        (item.CommandParameter as LyricEffectOption)?.Effect.Id == 2);
+                    Assert.True(reopenedLuminous.IsChecked);
+                    var popup = Assert.IsAssignableFrom<TopLevel>(TopLevel.GetTopLevel(reopenedLuminous));
+                    var point = reopenedLuminous.TranslatePoint(new Point(40, 15), popup)!.Value;
                     popup.MouseMove(point);
                     for (var i = 0; i < 10; i++) popup.MouseWheel(point, new Vector(0, -3));
                     Dispatcher.UIThread.RunJobs();
                     Click(reopened[^1]);
                     Assert.False(menu.IsOpen);
-                    Assert.Equal(19, shell.Lyrics.Animation?.Id);
+                    Assert.Equal(1, shell.Lyrics.Animation?.Id);
                     Assert.Equal(PluginId, settings.Get<LyricsPreferences>().AnimationPlugin);
                     var normal = window.CaptureLayout(new());
                     window.ToggleLyricImmersion(page);
@@ -433,7 +437,7 @@ public sealed class LyricStageTests(AvaloniaFixture fixture)
                     var restored = Assert.IsType<LyricsView>(nav.Host.Child);
                     Assert.NotSame(page, restored);
                     Assert.True(restored.FindControl<Border>("CoverArea")!.IsVisible);
-                    Assert.Equal(19, restored.FindControl<LyricsPresenter>("LyricsTimeline")!.Animation?.Id);
+                    Assert.Equal(1, restored.FindControl<LyricsPresenter>("LyricsTimeline")!.Animation?.Id);
                     Assert.False(shell.IsLyricsExpanded);
                     await nav.GoForwardAsync();
                     Assert.True(nav.IsSettings);

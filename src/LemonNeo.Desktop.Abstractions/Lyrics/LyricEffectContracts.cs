@@ -30,7 +30,8 @@ public readonly record struct LyricEffectFrame(
     int? LineStartTimeMs, int? LineEndTimeMs, double? LineProgress, string? Romanization, string? Translation,
     IReadOnlySet<(int Start, int End)>? RomanizedIntervals, double LongWordDurationMultiplier,
     Size Size, Typeface Font, double FontSize, TextAlignment Alignment,
-    bool Immersive, bool ReduceMotion, bool Dark, bool MeshEnabled, Color ReadingTint, IImage? Artwork)
+    bool Immersive, bool ReduceMotion, bool Dark, bool MeshEnabled, Color ReadingTint, IImage? Artwork,
+    Color Ink, Color Accent, Color Canvas, ReadOnlyMemory<byte> ArtworkData)
 {
     public LyricsLine Line => Lines[Index];
 }
